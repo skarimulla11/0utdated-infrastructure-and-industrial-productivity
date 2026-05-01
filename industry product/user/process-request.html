@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit Request - GreenBlue CivicConnect</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23059669'/%3E%3Cpath fill='%233b82f6' d='M32 28h36v8H32zm0 14h36v8H32zm0 14h36v8H32z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/css/styles.css">
+</head>
+<body>
+  <div id="navbar-placeholder"></div>
+  
+  <main class="container" style="max-width: 700px; margin: 3rem auto;">
+    <div class="card">
+      <h2 style="border-left: none; text-align: center;">➕ Submit New Request</h2>
+      
+      <form id="requestForm">
+        <div class="form-group">
+          <label for="title">Request Title *</label>
+          <input type="text" id="title" name="title" required placeholder="e.g., Road repair needed">
+        </div>
+        
+        <div class="form-group">
+          <label for="description">Description *</label>
+          <textarea id="description" name="description" rows="4" required placeholder="Please provide detailed information about your request..."></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label for="funds">Funds Requested ($)</label>
+          <input type="number" id="funds" name="funds" placeholder="Amount in USD" value="0">
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Request →</button>
+      </form>
+      
+      <div style="margin-top: 1.5rem; text-align: center;">
+        <a href="/user/dashboard.html" class="btn btn-ghost">← Back to Dashboard</a>
+      </div>
+    </div>
+  </main>
+  
+  <footer>
+    <p>&copy; 2025 GreenBlue CivicConnect — Empowering Communities</p>
+  </footer>
+  
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/script.js"></script>
+  <script src="/assets/js/user.js"></script>
+  <script>
+    if (!requireRole('user')) return;
+    
+    const form = document.getElementById('requestForm');
+    
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const title = document.getElementById('title').value;
+      const description = document.getElementById('description').value;
+      const funds = document.getElementById('funds').value;
+      const submitBtn = form.querySelector('button[type="submit"]');
+      
+      if (!title || !description) {
+        showToast('Please fill in all required fields', 'error');
+        return;
+      }
+      
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+      
+      try {
+        const newRequest = await createRequest(title, description, funds);
+        showToast(`Request "${title}" submitted successfully!`, 'success');
+        setTimeout(() => {
+          window.location.href = '/user/track-request.html';
+        }, 1500);
+      } catch (error) {
+        showToast(error.message, 'error');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Request →';
+      }
+    });
+  </script>
+</body>
+</html>

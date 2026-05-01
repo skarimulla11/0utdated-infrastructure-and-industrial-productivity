@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget Allocation - GreenBlue CivicConnect</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23059669'/%3E%3Cpath fill='%233b82f6' d='M32 28h36v8H32zm0 14h36v8H32zm0 14h36v8H32z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/css/styles.css">
+</head>
+<body>
+  <div id="navbar-placeholder"></div>
+  
+  <main class="container" style="max-width: 600px; margin: 3rem auto;">
+    <div class="card">
+      <h2 style="border-left: none; text-align: center;">💰 Budget Allocation</h2>
+      
+      <div id="budgetInfo" class="alert alert-info"></div>
+      
+      <form id="allocationForm">
+        <div class="form-group">
+          <label for="amount">Amount to Allocate ($)</label>
+          <input type="number" id="amount" name="amount" required placeholder="Enter amount" min="1">
+        </div>
+        
+        <div class="form-group">
+          <label for="description">Allocation Description / Sector</label>
+          <input type="text" id="description" name="description" required placeholder="e.g., Education, Healthcare, Infrastructure">
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Allocate Funds →</button>
+      </form>
+      
+      <div style="margin-top: 1.5rem; text-align: center;">
+        <a href="/government/dashboard.html" class="btn btn-ghost">← Back to Dashboard</a>
+        <a href="/government/funding-requests.html" class="btn btn-outline">View Funding Requests</a>
+      </div>
+    </div>
+  </main>
+  
+  <footer>
+    <p>&copy; 2025 GreenBlue CivicConnect — Empowering Communities</p>
+  </footer>
+  
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/script.js"></script>
+  <script src="/assets/js/gov.js"></script>
+  <script>
+    if (!requireRole('government')) return;
+    
+    function updateBudgetDisplay() {
+      const budget = getBudgetOverview();
+      document.getElementById('budgetInfo').innerHTML = `
+        <strong>Budget Overview:</strong><br>
+        Total Budget: ${formatCurrency(budget.total)}<br>
+        Allocated: ${formatCurrency(budget.allocated)}<br>
+        Remaining: ${formatCurrency(budget.remaining)}
+      `;
+    }
+    
+    updateBudgetDisplay();
+    
+    const form = document.getElementById('allocationForm');
+    
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const amount = document.getElementById('amount').value;
+      const description = document.getElementById('description').value;
+      const submitBtn = form.querySelector('button[type="submit"]');
+      
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Allocating...';
+      
+      try {
+        const result = await allocateBudget(amount, description);
+        showToast(`Successfully allocated ${formatCurrency(result.amount)} to ${description}`, 'success');
+        updateBudgetDisplay();
+        document.getElementById('amount').value = '';
+        document.getElementById('description').value = '';
+      } catch (error) {
+        showToast(error.message, 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Allocate Funds →';
+      }
+    });
+  </script>
+</body>
+</html>
